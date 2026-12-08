@@ -24,6 +24,8 @@ const STORAGE = m => {
   if (m === 'readhang') { const t = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { return a[1] === 'readwrite' ? t.apply(this, a) : { objectStore: () => ({ get: () => ({}) }) }; }; }
 };
 
+setTimeout(() => { console.log(`\nTimed out after 4 minutes (${pass} passed, ${fail} failed so far)`); process.exit(1); }, 240000).unref();
+const settle = (pr, ms = 5000) => Promise.race([pr, new Promise(r => setTimeout(() => r('timed out'), ms))]);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined), args: ['--no-sandbox'] });
   const regs = p => p.evaluate(() => window.iCalPad.state.doc ? window.iCalPad.state.doc.regions.map(r => ({ type: r.type, src: r.src })) : null);
@@ -67,6 +69,7 @@ const STORAGE = m => {
 
   // ---------- start-up when storage misbehaves ----------
   for (const mode of ['openslow', 'openhang', 'readhang']) {
+    console.log('-- storage case: ' + mode);
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message));
     await p.goto(PAGE); await p.waitForTimeout(700);
@@ -85,7 +88,7 @@ const STORAGE = m => {
     // next visit, storage fine again: nothing was lost
     await p.evaluate(() => sessionStorage.setItem('storage-ok', '1'));
     await p.reload(); await p.waitForFunction(() => window.iCalPad.state.doc, null, { timeout: 7000 }); await p.waitForTimeout(400);
-    const now = await regs(p), before = await p.evaluate(() => new Promise(res => { const q = indexedDB.open('icalpad', 1); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('doc-before'); g.onsuccess = () => res(g.result ? g.result.regions.map(r => r.src) : []); }; }));
+    const now = await regs(p), before = await settle(p.evaluate(() => new Promise(res => { const q = indexedDB.open('icalpad', 1); q.onerror = q.onblocked = () => res([]); q.onsuccess = () => { try { const g = q.result.transaction('kv').objectStore('kv').get('doc-before'); g.onsuccess = () => res(g.result ? g.result.regions.map(r => r.src) : []); g.onerror = () => res([]); } catch (e) { res([]); } }; setTimeout(() => res(['(no answer)']), 4000); })));
     ok(now.some(r => r.src === 'typed := 1') && (now.some(r => r.src === 'saved_work := 42') || before.includes('saved_work := 42')), `${mode}: next visit has the new work, and the earlier worksheet is kept`, { now: now.map(r => r.src).slice(0, 4), before });
     if (mode !== 'openslow') {
       await p.click('#b-file'); await p.waitForTimeout(150);
