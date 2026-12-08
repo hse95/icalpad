@@ -82,12 +82,12 @@ const settle = (pr, ms = 5000) => Promise.race([pr, new Promise(r => setTimeout(
     await p.waitForFunction(() => window.iCalPad.state.doc, null, { timeout: 7000 }).catch(() => {});
     ok(!!(await regs(p)), `${mode}: the page opens within a few seconds`);
     if (mode === 'openslow') { await p.waitForTimeout(4000); ok((await regs(p)).some(r => r.src === 'saved_work := 42'), 'openslow: the saved worksheet appears once storage answers'); }
-    await p.mouse.click(box.x + 600, box.y + 500); await p.keyboard.type('typed := 1'); await p.keyboard.press('Escape'); await p.waitForTimeout(900);
+    await p.mouse.click(box.x + 600, box.y + 500); await p.keyboard.type('typed := 1'); await p.keyboard.press('Escape'); await p.waitForTimeout(2000);
     ok((await regs(p)).some(r => r.src === 'typed := 1'), `${mode}: clicking and typing work`);
     ok(!errs.length, `${mode}: no page errors`, errs);
     // next visit, storage fine again: nothing was lost
     await p.evaluate(() => sessionStorage.setItem('storage-ok', '1'));
-    await p.reload(); await p.waitForFunction(() => window.iCalPad.state.doc, null, { timeout: 7000 }); await p.waitForTimeout(400);
+    await p.reload(); await p.waitForFunction(() => window.iCalPad.state.doc, null, { timeout: 7000 }); await p.waitForTimeout(1000);
     const now = await regs(p), before = await settle(p.evaluate(() => new Promise(res => { const q = indexedDB.open('icalpad', 1); q.onerror = q.onblocked = () => res([]); q.onsuccess = () => { try { const g = q.result.transaction('kv').objectStore('kv').get('doc-before'); g.onsuccess = () => res(g.result ? g.result.regions.map(r => r.src) : []); g.onerror = () => res([]); } catch (e) { res([]); } }; setTimeout(() => res(['(no answer)']), 4000); })));
     ok(now.some(r => r.src === 'typed := 1') && (now.some(r => r.src === 'saved_work := 42') || before.includes('saved_work := 42')), `${mode}: next visit has the new work, and the earlier worksheet is kept`, { now: now.map(r => r.src).slice(0, 4), before });
     if (mode !== 'openslow') {

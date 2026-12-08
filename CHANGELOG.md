@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (2026-12-08)
+
+### Fixed
+- **Arrows look right everywhere.** Arrows were taken from fonts (the page's math font has none, so each device used a different fallback), and `\xrightarrow` was pieced together from a line and a rotated corner. All arrows are now drawn the same way on every device, with the same stroke as fraction bars: `\to`, `\rightarrow`, `\leftarrow`, `\leftrightarrow`, the long and double forms, `\uparrow`, `\downarrow`, and labelled arrows such as `\xrightarrow{+}`. This also improves the arrow in every `->` result.
+
 ## 1.1.1 (2026-12-08)
 
 ### Fixed

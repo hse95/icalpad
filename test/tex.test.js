@@ -17,7 +17,7 @@ const h = Core.mdToHtml(STATICS);
 ok(h.startsWith('<div class="dm">') && (h.match(/class="dm"/g) || []).length === 1, 'align* block renders as one display', h.slice(0, 120));
 ok(h.includes('class="eqa"') && (h.match(/class="r"/g) || []).length === 6 && (h.match(/class="l"/g) || []).length === 6, 'six rows, aligned on &');
 ok(!h.includes('\\') && !/begin|align|therefore|uparrow|xrightarrow|text\{/.test(h.replace(/class="[^"]*"/g, '')), 'no LaTeX commands left as text', h.replace(/<[^>]+>/g, ''));
-ok(h.includes('∴') && h.includes('↑') && h.includes('<sup>#</sup>') && h.includes('≤') && h.includes('Σ') && h.includes('class="xa"'), 'symbols: therefore, arrows, #, ≤, Σ, labelled arrow');
+ok(h.includes('∴') && h.includes('class="va"') && h.includes('<sup>#</sup>') && h.includes('≤') && h.includes('Σ') && h.includes('class="xa'), 'symbols: therefore, arrows, #, ≤, Σ, labelled arrow');
 ok(/<span class="tx">Assume <\/span>/.test(h), '\\text keeps its words');
 
 // other ways to write display math
@@ -33,7 +33,12 @@ ok(Core.mdToHtml('inline $x^2$ still works').includes('<sup>2</sup>'), 'inline m
 // things that are ignored or spaced, and no crashes on odd input
 ok(!Core.texToHtml('a = b \\label{eq1} \\tag{3} \\nonumber').includes('eq1'), 'label, tag and nonumber are dropped');
 ok(Core.texToHtml('\\begin{array}{cc} 1 & 2 \\\\ 3 & 4 \\end{array}').replace(/<[^>]+>/g, '').replace(/\s/g, '') === '1234', 'array column spec is not printed');
-ok(Core.texToHtml('\\xleftarrow{-} x').includes('xr lf'), 'left labelled arrow');
+ok(Core.texToHtml('\\xleftarrow{-} x').includes('ah fl'), 'left labelled arrow');
+// arrows are drawn as SVG, the same on every device, never taken from a font
+for (const c of ['to', 'rightarrow', 'leftarrow', 'leftrightarrow', 'longrightarrow', 'Rightarrow', 'iff', 'Leftrightarrow', 'xrightarrow{+}', 'xrightarrow{\\text{simplify}}', 'uparrow', 'downarrow', 'updownarrow']) {
+  const o = Core.texToHtml('a \\' + c + ' b'); ok(o.includes('<svg') && !/[→←↔⟶⇒⟺⇔↑↓↕]/.test(o), 'arrow drawn: \\' + c, o);
+}
+ok((Core.texToHtml('\\xrightarrow{+}').match(/class="xl"/g) || []).length === 1 && Core.texToHtml('\\xrightarrow{+}').includes('class="xa n lb"'), 'labelled arrow keeps its label');
 ok(Core.texToHtml('\\overset{!}{=}').includes('class="bo"'), 'overset');
 for (const s of ['\\begin{align*}', '\\end{align*}', '&&&', '\\\\\\\\', '\\begin{align*} a & \\end{cases}', '^\\#', '\\text{', '{{{', '\\left( x', '$$']) {
   let out = null; try { out = Core.mdToHtml(s) + Core.texToHtml(s); } catch (e) { out = null; }
