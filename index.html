@@ -278,6 +278,8 @@ a { color: var(--pen); }
 .mx .s0 { margin-left: -.08em; } .mx .s1 { display: inline-block; width: .17em; } .mx .s2 { display: inline-block; width: .3em; } .mx .s3 { display: inline-block; width: 1em; } .mx .s4 { display: inline-block; width: 2em; }
 .mx .tx { font-style: normal; } .mx .ti { font-style: italic; } .mx .tb { font-weight: 600; }
 .mx .fnm { font-style: normal; margin-right: .1em; }
+.mx i + .fnm, .mx sub + .fnm, .mx sup + .fnm, .mx .tx + .fnm { margin-left: .17em; }
+.mx .ar { font-family: var(--ui); font-style: normal; font-size: .92em; margin: 0 .06em; }
 .mx sup, .mx sub { font-size: .7em; line-height: 0; }
 .mx sup { vertical-align: .55em; } .mx sub { vertical-align: -.28em; }
 .mx .pr { margin-left: .02em; }
@@ -303,6 +305,11 @@ a { color: var(--pen); }
 .mx .te { font-size: .7em; margin-left: .05em; }
 .mx .mt { display: inline-grid; vertical-align: middle; gap: .32em .95em; justify-items: center; align-items: baseline; padding: .22em .2em; }
 .mx .mt.cs { justify-items: start; }
+.mx .eqa { display: inline-grid; vertical-align: middle; row-gap: .45em; padding: .2em 0; align-items: baseline; }
+.mx .eqa > .r { justify-self: end; } .mx .eqa > .l { justify-self: start; } .mx .eqa > .c { justify-self: center; }
+.mx .eqa > .l + .r { padding-left: 1.6em; }
+.dm { margin: 6px 0 10px; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.dm > .mx { text-align: left; }
 .mx .bo { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .2em; }
 .mx .bs { font-size: 1.5em; line-height: 1.05; } .mx .bl { font-size: .68em; line-height: 1.2; min-height: 0; }
 .mx .lm { font-size: .667em; font-style: normal; }
@@ -314,6 +321,7 @@ a { color: var(--pen); }
 .mx .xl { font-size: .62em; text-align: center; padding: 0 .9em .1em .5em; font-family: var(--ui); line-height: 1.1; }
 .mx .xr { height: 1.1px; background: currentColor; position: relative; }
 .mx .xr::after { content: ""; position: absolute; right: 0; top: -3.2px; width: 6px; height: 6px; border-top: 1.1px solid currentColor; border-right: 1.1px solid currentColor; transform: rotate(45deg); transform-origin: 100% 0; }
+.mx .xr.lf { transform: scaleX(-1); }
 .mx .ol { border-top: 1.1px solid currentColor; } .mx .ul { border-bottom: 1.1px solid currentColor; } .mx .bx { border: 1.1px solid currentColor; padding: .1em .3em; }
 
 /* ---------- small screens ---------- */
@@ -2838,11 +2846,19 @@ const TSYM = {
   Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω', pi: 'π',
   infty: '∞', partial: '∂', nabla: '∇', circ: '∘', degree: '°', ldots: '…', dots: '…', cdots: '⋯', forall: '∀', exists: '∃', angle: '∠', prime: '′', ell: 'ℓ', hbar: 'ℏ',
   lbrace: '{', rbrace: '}', langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', vert: '|',
+  uparrow: '↑', downarrow: '↓', Uparrow: '⇑', Downarrow: '⇓', updownarrow: '↕', circlearrowleft: '↺', circlearrowright: '↻', curvearrowleft: '↶', curvearrowright: '↷', acwopencirclearrow: '↺', cwopencirclearrow: '↻',
+  checkmark: '✓', star: '⋆', bullet: '•', square: '□', triangle: '△', textdegree: '°', aleph: 'ℵ', emptyset: '∅', varnothing: '∅', top: '⊤', bot: '⊥', S: '§', P: '¶', dag: '†', ddag: '‡',
 };
 const TBIN = { cdot: '·', times: '×', pm: '±', mp: '∓', div: '÷', ast: '∗', cup: '∪', cap: '∩' };
-const TREL = { le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '∼', to: '→', rightarrow: '→', Rightarrow: '⇒', leftarrow: '←', Leftrightarrow: '⇔', implies: '⇒', in: '∈', propto: '∝', perp: '⊥', parallel: '∥', ll: '≪', gg: '≫', coloneqq: ':=' };
-const TFN = new Set('sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh ln log exp det min max gcd'.split(' '));
-const TTEXT = new Set('text mathrm operatorname mathit mathbf textit textbf mathsf textrm'.split(' '));
+const TREL = { le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '∼', to: '→', rightarrow: '→', Rightarrow: '⇒', leftarrow: '←', Leftrightarrow: '⇔', implies: '⇒', in: '∈', propto: '∝', perp: '⊥', parallel: '∥', ll: '≪', gg: '≫', coloneqq: ':=',
+  therefore: '∴', because: '∵', leftrightarrow: '↔', Leftarrow: '⇐', longrightarrow: '⟶', longleftarrow: '⟵', Longrightarrow: '⟹', Longleftarrow: '⟸', iff: '⟺', impliedby: '⟸', mapsto: '↦', gets: '←', notin: '∉', ni: '∋',
+  subset: '⊂', supset: '⊃', subseteq: '⊆', supseteq: '⊇', cong: '≅', simeq: '≃', doteq: '≐', lesssim: '≲', gtrsim: '≳', leqslant: '⩽', geqslant: '⩾', nless: '≮', ngtr: '≯', mid: '∣', models: '⊨', vdash: '⊢' };
+const TFN = new Set('sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh coth sech csch ln lg log exp det min max gcd sup inf arg deg dim ker Pr'.split(' '));
+const TTEXT = new Set('text mathrm operatorname mathit mathbf textit textbf mathsf textrm textsf texttt mathtt mathbb mathcal mathscr mathfrak textnormal intertext'.split(' '));
+/* Display environments: align-type ones line up on &, gather-type ones centre each line. */
+const TALIGN = new Set('align align* aligned alignat alignat* alignedat eqnarray eqnarray* flalign flalign* split'.split(' '));
+const TGATHER = new Set('gather gather* gathered multline multline* equation equation* displaymath math'.split(' '));
+const TSKIP = new Set('label tag nonumber notag hfill displaystyle textstyle scriptstyle scriptscriptstyle limits nolimits big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr middle allowbreak centering noindent'.split(' '));
 const DELIM = {
   '(': 'M8 2 Q0 50 8 98', ')': 'M2 2 Q10 50 2 98', '[': 'M8 2 H3 V98 H8', ']': 'M2 2 H7 V98 H2', '|': 'M5 0 V100',
   '{': 'M8 2 Q4.5 2 4.5 10 V42 Q4.5 50 1.5 50 Q4.5 50 4.5 58 V90 Q4.5 98 8 98', '}': 'M2 2 Q5.5 2 5.5 10 V42 Q5.5 50 8.5 50 Q5.5 50 5.5 58 V90 Q5.5 98 2 98',
@@ -2861,7 +2877,8 @@ function texLex(src) {
       if (m) {
         const cmd = m[1]; i += m[0].length;
         if (TTEXT.has(cmd)) out.push({ k: 'text', cmd, v: braceGroup() });
-        else if (cmd === 'begin' || cmd === 'end') out.push({ k: cmd, v: braceGroup() });
+        else if (cmd === 'begin' || cmd === 'end') { const v = braceGroup(); out.push({ k: cmd, v }); if (cmd === 'begin' && /^(array|alignat\*?|alignedat|tabular)$/.test(v)) braceGroup(); }
+        else if (cmd === 'label' || cmd === 'tag' || cmd === 'phantom' || cmd === 'hphantom' || cmd === 'vphantom' || cmd === 'hspace' || cmd === 'vspace') { braceGroup(); if (cmd === 'hspace') out.push({ k: 'space', w: 2 }); }
         else if (cmd === 'quad') out.push({ k: 'space', w: 3 }); else if (cmd === 'qquad') out.push({ k: 'space', w: 4 });
         else out.push({ k: 'cmd', v: cmd });
       } else {
@@ -2935,6 +2952,11 @@ function texToHtml(src) {
     }
     if (rows.length > 1 && rows[rows.length - 1].length === 1 && !rows[rows.length - 1][0]) rows.pop();
     const cols = Math.max(...rows.map(r => r.length)), cases = env === 'cases';
+    if (TALIGN.has(env) || TGATHER.has(env)) {           // display equations: align on &, or centre each line
+      const al = TALIGN.has(env) && cols > 1;
+      const cells = rows.map(r => { const o = r.slice(); while (o.length < cols) o.push(''); return o.map((c, i) => `<span class="${al ? (i % 2 ? 'l' : 'r') : 'c'}">${c}</span>`).join(''); }).join('');
+      return { h: `<span class="eqa" style="grid-template-columns:repeat(${al ? cols : 1},auto)">${al ? cells : rows.map(r => `<span class="c">${r.join('')}</span>`).join('')}</span>`, tall: true };
+    }
     const cells = rows.map(r => { const o = r.slice(); while (o.length < cols) o.push(''); return o.map(c => `<span>${c}</span>`).join(''); }).join('');
     const grid = `<span class="mt${cases ? ' cs' : ''}" style="grid-template-columns:repeat(${cols},auto)">${cells}</span>`;
     const d = { bmatrix: ['[', ']'], pmatrix: ['(', ')'], vmatrix: ['|', '|'], Bmatrix: ['{', '}'], cases: ['{', '.'] }[env] || ['.', '.'];
@@ -2974,7 +2996,9 @@ function texToHtml(src) {
         if (c === 'right') { p++; return E0; }
         if (c === 'int') return { big: 'int', tall: true }; if (c === 'sum') return { big: 'sum', sym: 'Σ', tall: true }; if (c === 'prod') return { big: 'prod', sym: 'Π', tall: true };
         if (c === 'lim') return { big: 'lim', sym: '<span class="lm">lim</span>', tall: false };
-        if (c === 'xrightarrow') { const A = arg(); return { h: `<span class="xa"><span class="xl">${A.h}</span><span class="xr"></span></span>`, tall: false, cls: 'rel' }; }
+        if (c === 'xrightarrow' || c === 'xleftarrow') { const A = arg(); return { h: `<span class="xa"><span class="xl">${A.h}</span><span class="xr${c === 'xleftarrow' ? ' lf' : ''}"></span></span>`, tall: false, cls: 'rel' }; }
+        if (c === 'overset' || c === 'stackrel' || c === 'underset') { const A = arg(), B = arg(); return { h: `<span class="bo"><span class="bl">${c === 'underset' ? '' : A.h}</span><span>${B.h}</span><span class="bl">${c === 'underset' ? A.h : ''}</span></span>`, tall: true, cls: 'rel' }; }
+        if (TSKIP.has(c)) return E0;
         if (c === 'mathrel') { const A = arg(); return { h: `<span class="rel">${A.h}</span>`, tall: A.tall, cls: 'rel' }; }
         if (c === 'overline' || c === 'bar') { const A = arg(); return { h: `<span class="ol">${A.h}</span>`, tall: A.tall }; }
         if (c === 'underline') { const A = arg(); return { h: `<span class="ul">${A.h}</span>`, tall: A.tall }; }
@@ -2984,8 +3008,7 @@ function texToHtml(src) {
         if (TBIN[c]) return { bin: TBIN[c], tall: false };
         if (TREL[c]) return { h: `<span class="rel">${TREL[c]}</span>`, tall: false, cls: 'rel' };
         if (TFN.has(c)) return { h: `<span class="fnm">${c}</span>`, tall: false, cls: 'op' };
-        if (TSYM[c]) { const s = TSYM[c]; return { h: /[α-ωϑ]/.test(s) ? `<i>${s}</i>` : s, tall: false }; }
-        if (c === 'displaystyle' || c === 'limits' || c === 'nolimits' || c === 'big' || c === 'Big') return E0;
+        if (TSYM[c]) { const s = TSYM[c]; return { h: /[α-ωϑ]/.test(s) ? `<i>${s}</i>` : /[↑↓⇑⇓↕↺↻↶↷]/.test(s) ? `<span class="ar">${s}</span>` : s, tall: false }; }
         return { h: `<span class="tx">\\${escH(c)}</span>`, tall: false };
       }
     }
@@ -3004,10 +3027,32 @@ function mdInline(s) {
     return escH(pt).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   }).join('');
 }
+/* Display math in notes: $$ … $$, \[ … \], or a \begin{align*} … \end{align*} block, over one or more lines. */
+const DISPLAY_ENV = /^\\begin\{(align|aligned|alignat|equation|gather|gathered|multline|eqnarray|flalign|split|displaymath|cases|array|matrix|bmatrix|pmatrix)\*?\}/;
+function displayBlock(lines, i) {
+  const t = lines[i].trim(); let end = null, body;
+  if (t.startsWith('$$')) end = s => s.endsWith('$$');
+  else if (t.startsWith('\\[')) end = s => s.endsWith('\\]');
+  else { const m = DISPLAY_ENV.exec(t); if (m) { const close = `\\end{${t.slice(7, t.indexOf('}'))}}`; end = s => s.includes(close); } }
+  if (!end) return null;
+  let j = i; const rest = DISPLAY_ENV.test(t) ? t : t.slice(2);       // what follows the opening $$ or \[
+  if (!(rest.length >= 2 && end(rest))) {                               // not closed on the same line
+    while (j + 1 < lines.length && !end(lines[j + 1].trim())) j++;
+    if (j + 1 >= lines.length) return null;                 // never closed: leave it as text
+    j++;
+  }
+  body = lines.slice(i, j + 1).join('\n').trim();
+  if (body.startsWith('$$')) body = body.slice(2, body.endsWith('$$') ? -2 : undefined);
+  else if (body.startsWith('\\[')) body = body.slice(2, body.endsWith('\\]') ? -2 : undefined);
+  return { html: `<div class="dm">${texToHtml(body.trim())}</div>`, next: j + 1 };
+}
 function mdToHtml(src) {
   const out = []; let list = false, para = [];
   const flush = () => { if (para.length) { out.push(`<p>${para.map(mdInline).join('<br>')}</p>`); para = []; } if (list) { out.push('</ul>'); list = false; } };
-  for (const ln of String(src).split('\n')) {
+  const lines = String(src).split('\n');
+  for (let k = 0; k < lines.length; k++) {
+    const ln = lines[k], dm = displayBlock(lines, k);
+    if (dm) { flush(); out.push(dm.html); k = dm.next - 1; continue; }
     const h = /^(#{1,3})\s+(.*)$/.exec(ln), li = /^\s*[-*]\s+(.*)$/.exec(ln);
     if (h) { flush(); out.push(`<h${h[1].length}>${mdInline(h[2])}</h${h[1].length}>`); }
     else if (li) { if (para.length) flush(); if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${mdInline(li[1])}</li>`); }
@@ -3290,7 +3335,7 @@ const IC = {
   erase: '<path d="M8 20h11"/><path d="M5.6 14.4 13.9 6a2 2 0 0 1 2.8 0l2.3 2.3a2 2 0 0 1 0 2.8L10.8 19.3a2 2 0 0 1-1.4.6H8.2a2 2 0 0 1-1.4-.6l-1.2-1.2a2.6 2.6 0 0 1 0-3.7z"/><path d="M9.6 10.4l5 5"/>', arrow: '<path d="M5 19 19 5M10 5h9v9"/>', label: '<path d="M5 6h14M12 6v13M9 19h6"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const LS = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -3298,7 +3343,9 @@ const LS = {
 /* The worksheet itself (which may hold pictures) is kept in IndexedDB, with localStorage as a fallback. */
 const DB = {
   db: null,
-  open() { return new Promise(res => { try { const r = indexedDB.open('icalpad', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { DB.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+  held: false,                              // true when storage did not answer at startup: then saved work is never overwritten
+  onLate: null,
+  open() { return new Promise(res => { try { const r = indexedDB.open('icalpad', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { DB.db = r.result; res(true); if (DB.onLate) DB.onLate(); }; r.onerror = () => res(false); r.onblocked = () => res(false); } catch (e) { res(false); } }); },
   get(k) { return new Promise(res => { if (!DB.db) return res(null); try { const r = DB.db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); },
   set(k, v) { if (!DB.db) return false; try { DB.db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); return true; } catch (e) { return false; } },
 };
@@ -3357,7 +3404,13 @@ const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tag
 // ---------- history, storage ----------
 let cmT = 0, svT = 0, warned = false;
 const snapshot = () => JSON.stringify({ ...S.doc, images: undefined });
-function persist() { if (!DB.set('doc', S.doc) && !LS.set('icalpad.doc', S.doc) && !warned) { warned = true; toast('This worksheet is too large to keep in the browser. Use File, then Save as a file.'); } }
+function persist() {
+  if (!S.doc) return;
+  if (!DB.held && DB.set('doc', S.doc)) { if (LS.get('icalpad.newer')) { try { localStorage.removeItem('icalpad.doc'); localStorage.removeItem('icalpad.newer'); } catch (e) { /* fine */ } } return; }
+  if (DB.held && !S.dirty) return;                 // nothing of the user's to keep yet; leave the stored copy alone
+  if (LS.set('icalpad.doc', S.doc)) { if (DB.held) LS.set('icalpad.newer', true); return; }
+  if (!warned) { warned = true; toast('This worksheet is too large to keep in the browser. Use File, then Save as a file.'); }
+}
 let batchDepth = 0, batchDirty = false;      // > 0 while the assistant works: its changes become one undo step
 function commit() {
   if (batchDepth > 0) { batchDirty = true; clearTimeout(cmT); return; }
@@ -3514,6 +3567,14 @@ function buildMath(rg) {
   const e = el(`<section class="rg math" data-id="${rg.id}">${hdlHtml}<div class="body"><div class="view"></div><div class="edit"><input class="src" id="in-${rg.id}" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Math line" placeholder="Type math, for example  A := pi*r^2 ="></div><div class="msg" hidden></div></div></section>`);
   const inp = e.querySelector('.src'); inp.value = rg.src || ''; let auto = -1;
   inp.addEventListener('focus', () => setActive(rg.id, false));
+  inp.addEventListener('paste', ev => {         // several lines, or LaTeX written for display, cannot go in one math line
+    const t = ev.clipboardData && ev.clipboardData.getData('text/plain');
+    if (!t || (!t.trim().includes('\n') && !displayTex(t))) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const at = { x: rg.x, y: rg.y + (inp.value.trim() ? e.offsetHeight + 6 : 0), room: true };
+    if (!inp.value.trim()) removeRegion(rg.id);
+    pasteText(t, at);
+  });
   inp.addEventListener('input', ev => {
     if (ev.inputType === 'insertText') {    // typing : gives := in one keystroke
       const p = inp.selectionStart;
@@ -3837,7 +3898,7 @@ function paintMath(rg, e) {
   else if (r) {
     h = r.tex ? Core.texToHtml(r.tex) : `<span class="raw">${esc(rg.src)}</span>`;
     if (r.pending) h += '<span class="pend">solving…</span>';
-    else if (r.err) m = esc(r.err);
+    else if (r.err) { m = esc(r.err); if (/\\(begin|text|therefore|because|quad)\b|&|\\\\|\^\\#/.test(rg.src)) { note = true; m += '. This looks like LaTeX written to be read, not a calculation. <button type="button" data-totex>Show it typeset in a note</button>'; } }
     else {
       if (r.check !== undefined) h += stamp(r.check);
       else if (r.res) { const canUnit = r.res[0] === '=' && r.value; h += `<span class="res"${canUnit ? ' data-u="1" role="button" tabindex="0" title="Change the units"' : ''}>${Core.texToHtml(r.res)}</span>`; }
@@ -3853,7 +3914,11 @@ function paintMath(rg, e) {
   if (e._sig !== sig) { e._sig = sig; view.innerHTML = h; msg.hidden = !m; msg.className = 'msg' + (note ? ' note' : ''); msg.innerHTML = m; }
   e.classList.toggle('bad', !!(r && r.err));
 }
-rgsEl.addEventListener('click', e => { if (e.target.closest('[data-adv]')) solverMenu($('#b-solver').offsetParent ? $('#b-solver') : $('#b-more')); });
+rgsEl.addEventListener('click', e => {
+  if (e.target.closest('[data-adv]')) solverMenu($('#b-solver').offsetParent ? $('#b-solver') : $('#b-more'));
+  const tx = e.target.closest('[data-totex]');
+  if (tx) { const rg = region(tx.closest('.rg').dataset.id); if (rg) { const at = { x: rg.x, y: rg.y, room: false }, src = rg.src; removeRegion(rg.id); const n = insertRegion(texNote(src), at); setActive(n.id, false); commit(); } }
+});
 rgsEl.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('res')) { e.preventDefault(); const rg = region(e.target.closest('.rg').dataset.id); if (rg) unitMenu(rg, e.target); } });
 function recalc() {
   clearTimeout(rcT);
@@ -4073,6 +4138,8 @@ const fileItems = () => [
   { label: 'New worksheet', act: () => replaceDoc(() => { loadDoc({ v: 2, title: '', by: S.doc.by || '', date: today(), sheet: '1', auto: false, images: {}, regions: [] }, true); if (FREE) setCursor({ x: 26, y: 14 }); }) },
   { label: 'Open a file…', act: () => $('#f-open').click() },
   { label: 'Save as a file', kbd: 'Ctrl S', act: () => saveFile(fileName() + '.json', docJson()) },
+  ...(LS.get('icalpad.broken') ? [{ label: 'Download the last worksheet', note: 'The one that could not be opened', act: () => { saveFile('iCalPad recovered worksheet.json', JSON.stringify(LS.get('icalpad.broken'))); try { localStorage.removeItem('icalpad.broken'); } catch (e) { /* fine */ } } }] : []),
+  ...(LS.get('icalpad.before') ? [{ label: 'Open the worksheet from before', act: async () => { const d = await within(DB.get('doc-before'), 2500); let doc = null; try { doc = d && d !== LATE ? cleanDoc(d) : null; } catch (e) { doc = null; } if (doc) replaceDoc(() => loadDoc(doc, true)); else toast('That worksheet is no longer stored.'); } }] : []),
   '-',
   { label: 'Copy as LaTeX', note: 'The whole worksheet as a LaTeX document', act: () => copyText(latexDoc(), 'LaTeX') },
   ...(framed ? [] : [{ label: 'Print or save as PDF', act: () => { setActive(null); setCursor(null); setTimeout(() => window.print(), 50); } }]),
@@ -4084,12 +4151,29 @@ $('#f-open').addEventListener('change', async e => {
 });
 $('#f-img').addEventListener('change', e => { const fs = [...e.target.files], at = S.pendingAt; e.target.value = ''; S.pendingAt = null; if (fs.length) addPictures(fs, at || undefined); });
 const exampleItems = () => EXAMPLES.map(x => ({ label: x.name, note: x.note, act: () => replaceDoc(() => loadDoc(docFrom(x.s, x.title), true)) }));
+/* LaTeX written to be read (an align* block, $$ … $$ over several lines, rows ending in \\) is shown as typeset math in a note. */
+const TEX_ENV = /\\begin\{(align|aligned|alignat|equation|gather|gathered|multline|eqnarray|flalign|split|displaymath)\*?\}/;
+function displayTex(t) {
+  const s = String(t).replace(/\r/g, '').trim();
+  if (TEX_ENV.test(s)) return true;
+  if (/^(\$\$|\\\[)/.test(s) && s.includes('\n')) return true;
+  return /\\\\\s*(\n|$)/.test(s) && s.includes('&') && /\\[A-Za-z]/.test(s);
+}
+function texNote(t) {
+  let s = String(t).replace(/\r/g, '').trim();
+  if (s.startsWith('$$') && s.endsWith('$$') && s.length > 4) s = s.slice(2, -2).trim();
+  else if (s.startsWith('\\[') && s.endsWith('\\]')) s = s.slice(2, -2).trim();
+  if (!TEX_ENV.test(s) && /\\\\/.test(s)) s = '\\begin{aligned}\n' + s + '\n\\end{aligned}';
+  return { type: 'text', src: '$$\n' + s + '\n$$', w: 720 };
+}
 function pasteText(text, at) {              // each pasted line becomes a math line when it reads as math, otherwise a note
+  if (displayTex(text)) { const rg = insertRegion(texNote(text), at || spot()); setActive(rg.id, false); commit(); return; }
   const lines = text.replace(/\r/g, '').split('\n').map(l => l.trim().replace(/^\$\$?|\$\$?$/g, '').replace(/^\\\[|\\\]$/g, '').replace(/^\\\(|\\\)$/g, '').trim()).filter(Boolean).slice(0, 60);
   let p = at || spot(), last = null;
   for (const ln of lines) {
     let math = true; try { Core.parseStatement(ln); } catch (e) { math = false; }
-    last = insertRegion(math ? { type: 'math', src: ln } : { type: 'text', src: ln, w: 420 }, p);
+    const tex = !math && /\\[A-Za-z]/.test(ln) && !ln.includes('$');       // LaTeX that is not a calculation: typeset it in a note
+    last = insertRegion(math ? { type: 'math', src: ln } : { type: 'text', src: tex ? '$' + ln.replace(/\\\\\s*$/, '') + '$' : ln, w: 420 }, p);
     p = { x: p.x, y: p.y + els.get(last.id).offsetHeight + 6, room: p.room };
   }
   if (last) { setActive(last.id, false); commit(); }
@@ -4215,7 +4299,7 @@ function settingsMenu(anchor) {
 function helpDialog() {
   dialog({ title: 'How iCalPad works', body: `<div class="help">${HELP.map(([h, rows]) => `<h3>${esc(h)}</h3>${rows.map(([c, d]) => `<div class="hr"><code>${esc(c)}</code><span>${esc(d)}</span></div>`).join('')}`).join('')}
     <h3>Keys</h3><div class="hr"><code>Enter</code><span>New line below</span></div><div class="hr"><code>↑ ↓</code><span>Previous or next line</span></div><div class="hr"><code>Esc</code><span>Finish editing</span></div><div class="hr"><code>Alt while dragging</code><span>Move without snapping</span></div>
-    <h3>LaTeX</h3><div class="hr"><code>\\frac{w L^2}{8} =</code><span>Any line can be typed or pasted as LaTeX</span></div><div class="hr"><code>Copy as LaTeX</code><span>In a line's menu, and under File for the whole page</span></div>
+    <h3>LaTeX</h3><div class="hr"><code>\\frac{w L^2}{8} =</code><span>Any line can be typed or pasted as LaTeX</span></div><div class="hr"><code>$$ \\begin{align*} … $$</code><span>In a note, LaTeX between $$ signs is shown typeset as written. Pasting an align* block makes such a note.</span></div><div class="hr"><code>Copy as LaTeX</code><span>In a line's menu, and under File for the whole page</span></div>
     <p class="ver">iCalPad version ${APP_VERSION}</p></div>` });
 }
 
@@ -4296,18 +4380,48 @@ window.addEventListener('resize', () => { closeMenu(); if (!narrow() !== wasFree
 if (window.ResizeObserver) new ResizeObserver(() => { for (const P of plots.values()) draw(P); }).observe($('#sheet'));
 
 // ---------- start ----------
+/* Until the worksheet is loaded, clicks and keys do nothing (instead of failing half way). */
+const GATE = e => { if (!S.doc) { e.stopImmediatePropagation(); if (e.cancelable && e.type !== 'keydown') e.preventDefault(); } };
+for (const t of ['pointerdown', 'mousedown', 'click', 'dblclick', 'keydown', 'paste', 'drop', 'contextmenu']) document.addEventListener(t, GATE, true);
+const LATE = {}, within = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(() => r(LATE), ms))]);
+const startDoc = () => docFrom(EXAMPLES[0].s, EXAMPLES[0].title);
 async function start(hot) {
-  Object.assign(S.set, LS.get('icalpad.set') || {});
-  applyTheme(); syncSolver();
-  toggleSide(narrow() ? false : LS.get('icalpad.side') === true);
-  await Promise.race([DB.open(), new Promise(r => setTimeout(r, 1200))]);
-  let doc = null;
+  try { Object.assign(S.set, LS.get('icalpad.set') || {}); applyTheme(); syncSolver(); toggleSide(narrow() ? false : LS.get('icalpad.side') === true); } catch (e) { /* defaults */ }
+  let doc = null, saved = null;
   try { doc = hot && hot.doc ? cleanDoc(hot.doc) : null; } catch (e) { doc = null; }
-  if (!doc) { try { const saved = (await DB.get('doc')) || LS.get('icalpad.doc'); doc = saved ? cleanDoc(saved) : null; } catch (e) { doc = null; } }
-  loadDoc(doc && doc.regions.length ? doc : docFrom(EXAMPLES[0].s, EXAMPLES[0].title), true);
+  if (!doc && !/[?&]reset\b/.test(location.search)) {
+    // Storage can be slow or stuck (seen in Safari). Wait a little, then go on without it, and do not save over what it holds.
+    const opened = await within(DB.open(), 2500);
+    saved = opened === true ? await within(DB.get('doc'), 2500) : LATE;
+    if (saved === LATE) { DB.held = true; saved = null; DB.onLate = lateStorage; }
+    const ls = LS.get('icalpad.doc');
+    if (ls && (!saved || LS.get('icalpad.newer'))) {          // a newer copy kept while storage was stuck; keep the older one too
+      if (saved && opened === true && !DB.held) { DB.set('doc-before', saved); LS.set('icalpad.before', true); }
+      saved = ls;
+    }
+    try { doc = saved ? cleanDoc(saved) : null; } catch (e) { doc = null; }
+  } else if (!doc) {                              // ?reset: start fresh, but keep the saved worksheet so it can be opened again
+    DB.held = true;
+    DB.open().then(async ok => { if (ok !== true) return; const old = await within(DB.get('doc'), 2500); if (old === LATE) return; if (old) { DB.set('doc-before', old); LS.set('icalpad.before', true); } DB.held = false; persist(); });
+  }
+  try { loadDoc(doc && doc.regions.length ? doc : startDoc(), true); }
+  catch (e) {                                   // a saved worksheet that cannot be shown: keep it, and open the start page
+    try { LS.set('icalpad.broken', saved); } catch (x) { /* too large */ }
+    DB.held = true; S.doc = null; loadDoc(startDoc(), true);
+    toast('Your last worksheet could not be opened, so iCalPad started fresh. It was kept: use File, then Download the last worksheet.');
+  }
   if (LS.get('icalpad.adv') === true) advStart();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S.doc.auto && S.hpos <= 0) { autoLayout(); persist(); } for (const P of plots.values()) { P.range = null; draw(P); } });
 }
+/* Storage answered after start-up gave up on it. If the page is untouched, show the saved worksheet; otherwise keep both. */
+async function lateStorage() {
+  DB.onLate = null;
+  const saved = await within(DB.get('doc'), 2500); if (saved === LATE) return;
+  if (saved && !S.dirty && S.hpos <= 0) { let d = null; try { d = cleanDoc(saved); } catch (e) { d = null; } if (d && d.regions.length) { loadDoc(d, true); toast('Your saved worksheet is back.'); } }
+  else if (saved) { DB.set('doc-before', saved); LS.set('icalpad.before', true); toast('Your saved worksheet loaded late. It is kept under File, Open the worksheet from before.'); }
+  DB.held = false; persist();
+}
+window.addEventListener('error', () => { if (!S.doc) { try { loadDoc(startDoc(), true); } catch (e) { /* nothing more to do */ } } });
 const hotApi = window.claude && window.claude.hot;
 if (hotApi && hotApi.snapshot) hotApi.snapshot(() => ({ doc: S.doc }));
 if (hotApi && hotApi.ready) hotApi.ready(start); else start((hotApi && hotApi.data) || {});

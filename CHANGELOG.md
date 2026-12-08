@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.1 (2026-12-08)
+
+### Fixed
+- **The page could stop responding when it opened.** If the browser's storage was slow or stuck (seen in some browsers, often fixed by clearing the cache), iCalPad waited for it forever, so nothing on the page could be clicked. It now waits at most a few seconds, then opens anyway. Clicks made before the page is ready are ignored instead of failing.
+- **Saved work could be replaced by the start page** when storage answered late. iCalPad now never saves over a stored worksheet it could not read. If storage answers later, the saved worksheet is shown (or kept under **File, Open the worksheet from before** if you already started working).
+- If a saved worksheet cannot be shown, iCalPad opens the start page and keeps the old one under **File, Download the last worksheet**.
+- Adding `?reset` to the address opens a fresh page; the saved worksheet stays available under **File**.
+
+### Added
+- **LaTeX written to be read** is now shown typeset. Pasting an `align*` block (or `$$ … $$` over several lines) makes one note with the equations aligned on `&`. Notes accept `$$ … $$`, `\[ … \]` and `\begin{align*} … \end{align*}`, plus `\text`, `\#`, `^\circ`, `\therefore`, `\because`, arrows such as `\uparrow` and `\xrightarrow{+}`, and more symbols.
+- A math line that holds such LaTeX explains that it is not a calculation and offers **Show it typeset in a note**.
+- Tests for start-up with slow or stuck storage and for LaTeX pasting.
+
 ## 1.1.0 (2026-11-22)
 
 ### Added
