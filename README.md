@@ -138,6 +138,10 @@ iCalPad was created by **Sam Smith** (Kansas State University) and **Claude** (C
 
 Feedback is very welcome, especially from engineers. Please send suggestions and bug reports as [GitHub issues](https://github.com/hse95/icalpad/issues) or by email to **samsmith@ksu.edu**.
 
+## Fonts
+
+Math symbols and arrows come from [STIX Two Math](https://github.com/stipub/stixfonts), built into the page as a small subset, under the SIL Open Font License ([licenses/STIX-Two-OFL.txt](licenses/STIX-Two-OFL.txt)).
+
 ## License
 
 iCalPad is free and open source under the [MIT License](LICENSE). You may use, copy, modify and share it, including for commercial work, as long as the license notice is kept. The software comes with no warranty.

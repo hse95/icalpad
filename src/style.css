@@ -1,3 +1,5 @@
+/* Math symbols and arrows, from STIX Two Math (SIL Open Font License, see licenses/STIX-Two-OFL.txt). Built into the page so every device shows the same symbols. */
+@font-face { font-family: "iCalPad Symbols"; font-style: normal; font-weight: 400; font-display: block; src: url(data:font/woff2;base64,__SYMFONT__) format("woff2"); unicode-range: __SYMRANGE__; }
 /* iCalPad. Layout idea: an engineer's calculation pad on a desk. Chrome stays quiet;
    the sheet carries the character (title block, margin rule, answers in blue pen, OK/NG stamps). */
 :root {
@@ -6,7 +8,7 @@
   --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c6: #008300;
   --ui: "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --cond: "Barlow Semi Condensed", "Barlow", "Arial Narrow", system-ui, sans-serif;
-  --math: "STIX Two Text", "STIX Two Math", "Cambria Math", Cambria, "Times New Roman", serif;
+  --math: "iCalPad Symbols", "STIX Two Text", "STIX Two Math", "Cambria Math", Cambria, "Times New Roman", serif;
   --shadow: 0 1px 2px rgba(23, 38, 43, .08), 0 8px 24px rgba(23, 38, 43, .10);
   --note-bg: rgba(154, 95, 6, .07);
   color-scheme: light;
@@ -268,7 +270,6 @@ a { color: var(--pen); }
 .mx .tx { font-style: normal; } .mx .ti { font-style: italic; } .mx .tb { font-weight: 600; }
 .mx .fnm { font-style: normal; margin-right: .1em; }
 .mx i + .fnm, .mx sub + .fnm, .mx sup + .fnm, .mx .tx + .fnm { margin-left: .17em; }
-.mx .ar { font-family: var(--ui); font-style: normal; font-size: .92em; margin: 0 .06em; }
 .mx sup, .mx sub { font-size: .7em; line-height: 0; }
 .mx sup { vertical-align: .55em; } .mx sub { vertical-align: -.28em; }
 .mx .pr { margin-left: .02em; }
@@ -300,27 +301,16 @@ a { color: var(--pen); }
 .dm { margin: 6px 0 10px; overflow-x: auto; overflow-y: hidden; text-align: center; }
 .dm > .mx { text-align: left; }
 .mx .bo { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .2em; }
-.mx .bs { font-size: 1.5em; line-height: 1.05; } .mx .bl { font-size: .68em; line-height: 1.2; min-height: 0; }
+.mx .bs { font-size: 1.22em; line-height: 1; position: relative; top: -.04em; } .mx .bl { font-size: .68em; line-height: 1.2; min-height: 0; }
 .mx .lm { font-size: .667em; font-style: normal; }
 .mx .bi { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 .12em 0 .05em; }
 .mx .is { font-size: 1.85em; line-height: 1.15; }
 .mx .il { display: flex; flex-direction: column; justify-content: space-between; font-size: .68em; line-height: 1.15; padding: .1em 0 .25em .05em; margin-left: -.15em; }
 .mx .il span:first-child { margin-left: .45em; }
-.mx .xa { display: inline-flex; flex-direction: column; vertical-align: middle; margin: 0 .3em; min-width: 1.15em; }
-.mx .xa.lg { min-width: 1.85em; } .mx .xa.lb { min-width: 1.6em; margin: 0 .26em; }
-.mx .xl { display: block; height: 0; position: relative; top: -1.32em; font-size: .62em; line-height: 1; text-align: center; padding: 0 .45em; white-space: nowrap; }
-.mx .xl .tx { font-family: var(--ui); font-size: .95em; }
-.mx .xr { display: flex; align-items: center; height: .62em; }
-.mx .xr .sh { flex: 1; min-width: .2em; height: 0; border-top: 1.1px solid currentColor; margin-right: -.06em; }
-.mx .xr .ah + .sh { margin: 0 0 0 -.06em; }
-.mx .xr .sh.db { height: .2em; border-bottom: 1.1px solid currentColor; box-sizing: content-box; }
-.mx .ah { flex: none; width: .5em; height: .62em; overflow: visible; }
-.mx .ah.fl { transform: scaleX(-1); }
-.mx .ah path, .mx .va path { fill: none; stroke: currentColor; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.mx .va { display: inline-block; margin: 0 .08em; }
-.mx .va svg { display: block; width: .5em; height: .8em; overflow: visible; position: relative; top: -.04em; }
-.mx .va.dn svg { transform: scaleY(-1); }
-.mx .va { vertical-align: -.06em; }
+.mx .xa { display: inline-block; text-align: center; margin: 0 .25em; line-height: 1; }
+.mx .xl { display: block; height: 0; position: relative; top: -1.15em; font-size: .62em; white-space: nowrap; padding: 0 .3em; }
+.mx .xl .tx { font-family: var(--ui); }
+.mx .xg { display: block; line-height: 1.25; }
 .mx .ol { border-top: 1.1px solid currentColor; } .mx .ul { border-bottom: 1.1px solid currentColor; } .mx .bx { border: 1.1px solid currentColor; padding: .1em .3em; }
 
 /* ---------- small screens ---------- */

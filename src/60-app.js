@@ -1080,7 +1080,7 @@ async function start(hot) {
     // Storage can be slow or stuck (seen in Safari). Wait a little, then go on without it, and do not save over what it holds.
     const opened = await within(DB.open(), 2500);
     saved = opened === true ? await within(DB.get('doc'), 2500) : LATE;
-    if (saved === LATE) { DB.held = true; saved = null; DB.onLate = lateStorage; }
+    if (saved === LATE) { DB.held = true; saved = null; DB.onLate = lateStorage; setTimeout(() => { if (DB.held) toast('The browser is slow to return your saved worksheet. It is safe; it will appear when ready, or reload in a moment.'); }, 400); }
     const ls = LS.get('icalpad.doc');
     if (ls && (!saved || LS.get('icalpad.newer'))) {          // a newer copy kept while storage was stuck; keep the older one too
       if (saved && opened === true && !DB.held) { DB.set('doc-before', saved); LS.set('icalpad.before', true); }

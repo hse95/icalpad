@@ -13,8 +13,9 @@ const TSYM = {
 };
 const TBIN = { cdot: '·', times: '×', pm: '±', mp: '∓', div: '÷', ast: '∗', cup: '∪', cap: '∩' };
 const TREL = { le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '∼', to: '→', rightarrow: '→', Rightarrow: '⇒', leftarrow: '←', Leftrightarrow: '⇔', implies: '⇒', in: '∈', propto: '∝', perp: '⊥', parallel: '∥', ll: '≪', gg: '≫', coloneqq: ':=',
-  therefore: '∴', because: '∵', leftrightarrow: '↔', Leftarrow: '⇐', longrightarrow: '⟶', longleftarrow: '⟵', Longrightarrow: '⟹', Longleftarrow: '⟸', iff: '⟺', impliedby: '⟸', mapsto: '↦', gets: '←', notin: '∉', ni: '∋',
+  therefore: '∴', because: '∵', leftrightarrow: '↔', Leftarrow: '⇐', longrightarrow: '⟶', longleftarrow: '⟵', longleftrightarrow: '⟷', Longleftrightarrow: '⟺', Longrightarrow: '⟹', Longleftarrow: '⟸', iff: '⟺', impliedby: '⟸', mapsto: '↦', gets: '←', notin: '∉', ni: '∋',
   subset: '⊂', supset: '⊃', subseteq: '⊆', supseteq: '⊇', cong: '≅', simeq: '≃', doteq: '≐', lesssim: '≲', gtrsim: '≳', leqslant: '⩽', geqslant: '⩾', nless: '≮', ngtr: '≯', mid: '∣', models: '⊨', vdash: '⊢' };
+const XARROW = { xrightarrow: '⟶', xleftarrow: '⟵', xleftrightarrow: '⟷', xRightarrow: '⟹', xLeftarrow: '⟸', xLeftrightarrow: '⟺', xmapsto: '⟼' };
 const TFN = new Set('sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh coth sech csch ln lg log exp det min max gcd sup inf arg deg dim ker Pr'.split(' '));
 const TTEXT = new Set('text mathrm operatorname mathit mathbf textit textbf mathsf textrm textsf texttt mathtt mathbb mathcal mathscr mathfrak textnormal intertext'.split(' '));
 /* Display environments: align-type ones line up on &, gather-type ones centre each line. */
@@ -27,25 +28,6 @@ const DELIM = {
   '⌊': 'M4 0 V98 H9', '⌋': 'M6 0 V98 H1', '⌈': 'M9 2 H4 V100', '⌉': 'M1 2 H6 V100', '⟨': 'M8 2 L2 50 L8 98', '⟩': 'M2 2 L8 50 L2 98',
 };
 const dsvg = (ch, side) => `<svg class="dv ${side}" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="${DELIM[ch]}"/></svg>`;
-/* Arrows are drawn, not taken from a font: the web font has no arrows, and fallback fonts draw them in many different ways.
-   A shaft that stretches (to fit a label such as \xrightarrow{+}) and a curved head, both with the same stroke as fraction bars. */
-const AHEAD = '<svg class="ah" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5H9.2M3.4 1.4C5.4 3.3 7.4 4.5 9.6 5C7.4 5.5 5.4 6.7 3.4 8.6"/></svg>';
-const AHEAD2 = '<svg class="ah" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 3.4H7.4M0 6.6H7.4M3.6 0.6C5.6 2.6 7.6 4.2 9.8 5C7.6 5.8 5.6 7.4 3.6 9.4"/></svg>';
-const arrowH = (label, { dir = 'r', len = 'n', dbl = false } = {}) => {
-  const head = dbl ? AHEAD2 : AHEAD, shaft = `<span class="sh${dbl ? ' db' : ''}"></span>`;
-  const row = dir === 'l' ? `<span class="xr">${head.replace('class="ah"', 'class="ah fl"')}${shaft}</span>`
-    : dir === 'lr' ? `<span class="xr">${head.replace('class="ah"', 'class="ah fl"')}${shaft}${head}</span>` : `<span class="xr">${shaft}${head}</span>`;
-  return `<span class="xa ${len}${label ? ' lb' : ''}">${label ? `<span class="xl">${label}</span>` : ''}${row}</span>`;
-};
-const arrowV = (dir, dbl) => `<span class="va${dir === 'd' ? ' dn' : dir === 'ud' ? ' ud' : ''}"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="${dbl ? 'M3.4 15.5V3.2M6.6 15.5V3.2M0.6 6.4C2.6 4.4 4.2 2.4 5 0.2C5.8 2.4 7.4 4.4 9.4 6.4' : dir === 'ud' ? 'M5 15.6V0.4M1.4 4.6C3.3 3 4.5 1.8 5 0.4C5.5 1.8 6.7 3 8.6 4.6M1.4 11.4C3.3 13 4.5 14.2 5 15.6C5.5 14.2 6.7 13 8.6 11.4' : 'M5 15.6V0.6M1.4 4.6C3.3 3 4.5 1.8 5 0.4C5.5 1.8 6.7 3 8.6 4.6'}"/></svg></span>`;
-const TARROW = {
-  to: [{}], rightarrow: [{}], leftarrow: [{ dir: 'l' }], gets: [{ dir: 'l' }], leftrightarrow: [{ dir: 'lr' }],
-  longrightarrow: [{ len: 'lg' }], longleftarrow: [{ dir: 'l', len: 'lg' }], longleftrightarrow: [{ dir: 'lr', len: 'lg' }],
-  Rightarrow: [{ dbl: true }], implies: [{ dbl: true, len: 'lg' }], Longrightarrow: [{ dbl: true, len: 'lg' }],
-  Leftarrow: [{ dir: 'l', dbl: true }], Longleftarrow: [{ dir: 'l', dbl: true, len: 'lg' }], impliedby: [{ dir: 'l', dbl: true, len: 'lg' }],
-  Leftrightarrow: [{ dir: 'lr', dbl: true }], iff: [{ dir: 'lr', dbl: true, len: 'lg' }], Longleftrightarrow: [{ dir: 'lr', dbl: true, len: 'lg' }],
-};
-const TVARROW = { uparrow: ['u'], downarrow: ['d'], updownarrow: ['ud'], Uparrow: ['u', true], Downarrow: ['d', true] };
 const RADICAL = '<svg class="rs" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0.4 60 L2.6 55 L5.2 95 L9.4 1.5 L10 1.5"/></svg>';
 
 function texLex(src) {
@@ -175,14 +157,12 @@ function texToHtml(src) {
         }
         if (c === 'left') { const o = delimTok(), r = row(x => x.k === 'cmd' && x.v === 'right'); p++; const cl = delimTok(); return fence(o, r, cl); }
         if (c === 'right') { p++; return E0; }
-        if (c === 'int') return { big: 'int', tall: true }; if (c === 'sum') return { big: 'sum', sym: 'Σ', tall: true }; if (c === 'prod') return { big: 'prod', sym: 'Π', tall: true };
+        if (c === 'int') return { big: 'int', tall: true }; if (c === 'sum') return { big: 'sum', sym: '∑', tall: true }; if (c === 'prod') return { big: 'prod', sym: '∏', tall: true };
         if (c === 'lim') return { big: 'lim', sym: '<span class="lm">lim</span>', tall: false };
-        if (c === 'xrightarrow' || c === 'xleftarrow' || c === 'xLeftarrow' || c === 'xRightarrow' || c === 'xleftrightarrow') {
+        if (XARROW[c]) {                                   // an arrow with a label over it, such as \xrightarrow{+}
           if (toks[p] && toks[p].k === 'ch' && toks[p].v === '[') { p++; row(x => x.k === 'ch' && x.v === ']'); p++; }   // the optional lower label is not shown
-          const A = arg(); return { h: arrowH(A.h, { dir: /left(?!right)/i.test(c) ? 'l' : /leftright/.test(c) ? 'lr' : 'r', dbl: /x[LR]/.test(c) }), tall: false, cls: 'rel' };
+          const A = arg(); return { h: `<span class="xa"><span class="xl">${A.h}</span><span class="xg">${XARROW[c]}</span></span>`, tall: false, cls: 'rel' };
         }
-        if (TARROW[c]) return { h: arrowH('', TARROW[c][0]), tall: false, cls: 'rel' };
-        if (TVARROW[c]) return { h: arrowV(...TVARROW[c]), tall: false };
         if (c === 'overset' || c === 'stackrel' || c === 'underset') { const A = arg(), B = arg(); return { h: `<span class="bo"><span class="bl">${c === 'underset' ? '' : A.h}</span><span>${B.h}</span><span class="bl">${c === 'underset' ? A.h : ''}</span></span>`, tall: true, cls: 'rel' }; }
         if (TSKIP.has(c)) return E0;
         if (c === 'mathrel') { const A = arg(); return { h: `<span class="rel">${A.h}</span>`, tall: A.tall, cls: 'rel' }; }
@@ -194,7 +174,7 @@ function texToHtml(src) {
         if (TBIN[c]) return { bin: TBIN[c], tall: false };
         if (TREL[c]) return { h: `<span class="rel">${TREL[c]}</span>`, tall: false, cls: 'rel' };
         if (TFN.has(c)) return { h: `<span class="fnm">${c}</span>`, tall: false, cls: 'op' };
-        if (TSYM[c]) { const s = TSYM[c]; return { h: /[α-ωϑ]/.test(s) ? `<i>${s}</i>` : /[↑↓⇑⇓↕↺↻↶↷]/.test(s) ? `<span class="ar">${s}</span>` : s, tall: false }; }
+        if (TSYM[c]) { const s = TSYM[c]; return { h: /[α-ωϑ]/.test(s) ? `<i>${s}</i>` : s, tall: false }; }
         return { h: `<span class="tx">\\${escH(c)}</span>`, tall: false };
       }
     }

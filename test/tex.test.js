@@ -17,7 +17,7 @@ const h = Core.mdToHtml(STATICS);
 ok(h.startsWith('<div class="dm">') && (h.match(/class="dm"/g) || []).length === 1, 'align* block renders as one display', h.slice(0, 120));
 ok(h.includes('class="eqa"') && (h.match(/class="r"/g) || []).length === 6 && (h.match(/class="l"/g) || []).length === 6, 'six rows, aligned on &');
 ok(!h.includes('\\') && !/begin|align|therefore|uparrow|xrightarrow|text\{/.test(h.replace(/class="[^"]*"/g, '')), 'no LaTeX commands left as text', h.replace(/<[^>]+>/g, ''));
-ok(h.includes('∴') && h.includes('class="va"') && h.includes('<sup>#</sup>') && h.includes('≤') && h.includes('Σ') && h.includes('class="xa'), 'symbols: therefore, arrows, #, ≤, Σ, labelled arrow');
+ok(h.includes('∴') && h.includes('↑') && h.includes('<sup>#</sup>') && h.includes('≤') && h.includes('∑') && h.includes('class="xa'), 'symbols: therefore, arrows, #, ≤, Σ, labelled arrow');
 ok(/<span class="tx">Assume <\/span>/.test(h), '\\text keeps its words');
 
 // other ways to write display math
@@ -33,12 +33,15 @@ ok(Core.mdToHtml('inline $x^2$ still works').includes('<sup>2</sup>'), 'inline m
 // things that are ignored or spaced, and no crashes on odd input
 ok(!Core.texToHtml('a = b \\label{eq1} \\tag{3} \\nonumber').includes('eq1'), 'label, tag and nonumber are dropped');
 ok(Core.texToHtml('\\begin{array}{cc} 1 & 2 \\\\ 3 & 4 \\end{array}').replace(/<[^>]+>/g, '').replace(/\s/g, '') === '1234', 'array column spec is not printed');
-ok(Core.texToHtml('\\xleftarrow{-} x').includes('ah fl'), 'left labelled arrow');
-// arrows are drawn as SVG, the same on every device, never taken from a font
-for (const c of ['to', 'rightarrow', 'leftarrow', 'leftrightarrow', 'longrightarrow', 'Rightarrow', 'iff', 'Leftrightarrow', 'xrightarrow{+}', 'xrightarrow{\\text{simplify}}', 'uparrow', 'downarrow', 'updownarrow']) {
-  const o = Core.texToHtml('a \\' + c + ' b'); ok(o.includes('<svg') && !/[→←↔⟶⇒⟺⇔↑↓↕]/.test(o), 'arrow drawn: \\' + c, o);
-}
-ok((Core.texToHtml('\\xrightarrow{+}').match(/class="xl"/g) || []).length === 1 && Core.texToHtml('\\xrightarrow{+}').includes('class="xa n lb"'), 'labelled arrow keeps its label');
+// arrows are single characters, and every symbol the typesetter uses is in the font built into the page
+const FONT = new Set(require('fs').readFileSync(require('path').join(__dirname, '../src/fonts/icalpad-symbols.unicodes.txt'), 'utf8').trim().split(',').map(u => parseInt(u.slice(2), 16)));
+const ARROWS = { to: '→', rightarrow: '→', leftarrow: '←', leftrightarrow: '↔', longrightarrow: '⟶', Rightarrow: '⇒', iff: '⟺', Leftrightarrow: '⇔', uparrow: '↑', downarrow: '↓', 'xrightarrow{+}': '⟶', 'xleftarrow{-}': '⟵', 'xrightarrow{\\text{simplify}}': '⟶', circlearrowleft: '↺' };
+for (const [c, ch] of Object.entries(ARROWS)) { const o = Core.texToHtml('a \\' + c + ' b'); ok(o.includes(ch) && !o.includes('<svg'), 'arrow is one character: \\' + c, o); }
+const used = new Set();
+for (const c of Object.keys(ARROWS).concat(['therefore', 'because', 'le', 'ge', 'ne', 'approx', 'infty', 'partial', 'nabla', 'sum', 'prod', 'int', 'sqrt{2}', 'pm', 'mp', 'cdots', 'langle', 'mapsto', 'implies', 'cong', 'checkmark'])) for (const ch of Core.texToHtml('\\' + c).replace(/<[^>]+>/g, '')) if (ch.charCodeAt(0) > 0x2000) used.add(ch);
+const missing = [...used].filter(ch => !FONT.has(ch.codePointAt(0)));
+ok(!missing.length, 'every math symbol used is in the built-in font', missing.join(' '));
+ok(/class="xl">(<[^>]+>)*\+/.test(Core.texToHtml('\\xrightarrow{+}')), 'labelled arrow keeps its label');
 ok(Core.texToHtml('\\overset{!}{=}').includes('class="bo"'), 'overset');
 for (const s of ['\\begin{align*}', '\\end{align*}', '&&&', '\\\\\\\\', '\\begin{align*} a & \\end{cases}', '^\\#', '\\text{', '{{{', '\\left( x', '$$']) {
   let out = null; try { out = Core.mdToHtml(s) + Core.texToHtml(s); } catch (e) { out = null; }

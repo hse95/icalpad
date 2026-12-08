@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 (2026-12-08)
+
+### Changed
+- **Real math symbols.** Arrows and math symbols now come from STIX Two Math, a professional math font, built into the page (about 9 KB) so every device shows the same symbols, even offline. Every arrow is a single proper character: →, ←, ↔, ⟶, ⇒, ⟺, ↑, ↓, ↺ and the rest. Labelled arrows such as `\xrightarrow{+}` put the label over a long arrow ⟶. `\sum` and `\prod` use the real summation and product signs (∑, ∏). This replaces the drawn arrows from 1.1.2.
+- The font is used under the SIL Open Font License; see `licenses/STIX-Two-OFL.txt`.
+
 ## 1.1.2 (2026-12-08)
 
 ### Fixed
